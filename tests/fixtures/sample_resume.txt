@@ -1,0 +1,26 @@
+Asha Example (fictional)
+asha.example@example.com | +91 90000 00000 | github.com/asha-example
+
+Summary
+Computer applications postgraduate who builds web back ends with Python.
+
+Skills
+Python, Flask, MySQL, HTML, CSS, Git, Java, Docker
+
+Experience
+Software Intern, Example Labs (Jan 2025 - Jun 2025)
+- Developed REST APIs in Flask for an internal ticketing tool used by 40 staff.
+- Responsible for writing SQL reports for the support team.
+- Collaborated with two developers using Git and code reviews.
+
+Projects
+Library Management System
+- Built a Flask and MySQL web app used by 120 students to search and reserve books.
+- Cut report preparation time by 60% with a scheduled Python script.
+
+Education
+Master of Computer Applications (MCA), Example College, 2026
+Bachelor of Computer Applications (BCA), Example College, 2024
+
+Certifications
+Python for Everybody certificate, Example Online Academy

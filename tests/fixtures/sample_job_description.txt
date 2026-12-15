@@ -1,0 +1,21 @@
+Junior Backend Developer
+
+We are looking for a developer to build and maintain our web services.
+
+Responsibilities:
+- Build and maintain REST APIs for our web application
+- Write SQL queries and reports
+- Deploy services with Docker on AWS
+- Collaborate with developers through code reviews
+
+Requirements:
+- Bachelor's degree in Computer Science, BCA, MCA or similar
+- 1+ years of experience with Python
+- Flask or Django
+- SQL, REST APIs and Git
+- Good communication and problem-solving skills
+
+Nice to have:
+- Docker
+- AWS
+- CI/CD

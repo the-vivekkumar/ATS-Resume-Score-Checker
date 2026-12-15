@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Something went wrong · ATS Resume Score Checker{% endblock %}
+{% block main %}
+<div id="view" class="page">
+  <section class="glass card narrow" aria-labelledby="error-title">
+    <h1 id="error-title">{{ status }}</h1>
+    <p class="lead">{{ message }}</p>
+    <div class="actions"><a class="upload-btn" href="{{ url_for('home') }}"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg> Back to the checker</a></div>
+  </section>
+</div>
+{% endblock %}

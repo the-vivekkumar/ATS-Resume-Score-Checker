@@ -1,0 +1,126 @@
+<div class="page report">
+  <section class="glass score-card" aria-labelledby="report-title">
+    <h1 id="report-title" tabindex="-1"><svg class="icon bolt" aria-hidden="true"><use href="#i-bolt"/></svg> ATS Resume Score <svg class="icon bolt" aria-hidden="true"><use href="#i-bolt"/></svg></h1>
+    {% if headline is not none %}
+      <p class="score-line"><span class="score" id="score-number" data-score="{{ headline }}">{{ headline }}</span><span class="pct" aria-hidden="true">%</span><span class="visually-hidden"> percent</span></p>
+      <p class="verdict">{{ label }}</p>
+      <div class="hero-bar" role="img" aria-label="Score {{ headline }} out of 100">
+        <svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="fill" width="{{ headline }}" height="6" fill="url(#bar-gradient)"/></svg>
+      </div>
+      {% if report.overall_score is not none %}
+      <div class="bands" aria-hidden="true"><span>Low</span><span>Partial</span><span>Moderate</span><span>Strong</span></div>
+      {% else %}
+      <p class="notice">The job post names fewer than three skills this tool recognises, so there is no overall match score. Add the skills it asks for under “Other skills” on the form and check again.</p>
+      {% endif %}
+    {% else %}
+      <p class="verdict">{{ "Resume-only review" if resume_only else "Review without an overall score" }}</p>
+      <p>{% if resume_only %}Add a job description to get a match score and a skills comparison.{% else %}The job post names fewer than three skills this tool recognises. Add them under “Other skills” and check again.{% endif %}</p>
+    {% endif %}
+    <p class="hint">{{ report.disclaimer }}</p>
+  </section>
+
+  <section class="glass block" aria-labelledby="scores-title">
+    <h2 id="scores-title">Score breakdown</h2>
+    <ul class="score-grid">
+      {% for key, s in report.scores.items() if s.score is not none %}
+      <li>
+        <p class="row"><span class="name">{{ names[key] }}</span><span class="num">{{ s.score }}</span></p>
+        <div class="mini" role="img" aria-label="{{ names[key] }}: {{ s.score }} out of 100"><svg viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect class="fill" width="{{ s.score }}" height="4" fill="url(#bar-gradient)"/></svg></div>
+        <p class="hint">{{ s.basis }}{% if report.overall_score is not none %}. Counts for {{ s.weight }}% of the overall score.{% endif %}</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="glass block" aria-labelledby="fix-title">
+    <h2 id="fix-title">What to fix first</h2>
+    {% if report.gaps %}
+    <ol class="fixes">
+      {% for gap in report.gaps %}
+      <li>
+        <h3>{{ advice[gap.type][0] }} <span class="tag {{ gap.priority }}">{{ gap.priority|capitalize }} priority</span></h3>
+        <p class="items">{{ gap["items"]|join("; ") }}</p>
+        <p>{{ advice[gap.type][1] }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}<p>These checks found no gaps.</p>{% endif %}
+  </section>
+
+  {% if report.skills %}
+  <section class="glass block" aria-labelledby="skills-title">
+    <h2 id="skills-title">Skills the job asks for</h2>
+    <table>
+      <thead><tr><th scope="col">Skill</th><th scope="col">Needed</th><th scope="col">Result</th><th scope="col">From your resume</th></tr></thead>
+      <tbody>
+        {% for s in report.skills %}
+        <tr>
+          <th scope="row">{{ s.skill }}</th>
+          <td data-label="Needed">{{ s.priority|capitalize }}{% if s.choice is not none %} (or an alternative){% endif %}</td>
+          <td data-label="Result"><span class="tag {{ 'shown' if s.status == 'demonstrated' else s.status }}">{{ status[s.status] }}</span></td>
+          <td data-label="From your resume">{% if s.evidence %}<q><mark>{{ s.evidence }}</mark></q>{% elif s.status == "listed" %}Named, with no example of use{% else %}<span class="hint">Nothing found</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if report.other_resume_skills %}<p class="hint">Also on your resume, not asked for here: {{ report.other_resume_skills|join(", ") }}.</p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if report.keywords.found or report.keywords.missing %}
+  <section class="glass block" aria-labelledby="keywords-title">
+    <h2 id="keywords-title">Keywords</h2>
+    <h3>Missing from your resume</h3>
+    <ul class="chips">{% for k in report.keywords.missing %}<li class="missing">{{ k }}</li>{% else %}<li>None</li>{% endfor %}</ul>
+    <h3>Found in your resume</h3>
+    <ul class="chips">{% for k in report.keywords.found %}<li class="shown">{{ k }}</li>{% else %}<li>None</li>{% endfor %}</ul>
+    <p class="hint">Add a missing term only if it is true for you, inside a sentence about something you did.</p>
+  </section>
+  {% endif %}
+
+  {% if not resume_only %}
+  <section class="glass block" aria-labelledby="fit-title">
+    <h2 id="fit-title">Experience, education and certificates</h2>
+    <dl class="facts">
+      {% set years = report.experience_years %}
+      <dt>Experience</dt>
+      <dd>{% if years.found is not none %}{{ "%g"|format(years.found) }} years, {{ years.source }}{% else %}Length not found{% endif %}{% if years.required is not none %}. The job asks for {{ "%g"|format(years.required) }}.{% endif %}</dd>
+      <dt>Education</dt>
+      <dd>{{ report.education.found or "No degree found" }}{% if report.education.found %} level{% endif %}{% if report.education.in_progress %}, in progress{% endif %}{% if report.education.required %}. The job asks for {{ report.education.required }} level: {{ "met" if report.education.meets else "not found" }}.{% endif %}</dd>
+      <dt>Certificates asked</dt>
+      <dd>{% for c in report.certifications.asked %}{{ c.requirement }} <span class="tag {{ 'shown' if c.status == 'found' else 'missing' }}">{{ c.status|capitalize }}</span>{% else %}None named by the job{% endfor %}</dd>
+    </dl>
+    {% if report.responsibilities %}
+    <h3>Job duties</h3>
+    <ul class="duties">
+      {% for d in report.responsibilities %}<li><span class="tag {{ 'shown' if d.supported else 'missing' }}">{{ "Supported" if d.supported else "Not supported" }}</span> {{ d.responsibility }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="glass block" aria-labelledby="read-title">
+    <h2 id="read-title">Readability and completeness</h2>
+    <ul>
+      {% for issue in report.readability.issues %}<li>{{ issue.issue }} <span class="hint">({{ issue.points }} points)</span></li>{% else %}<li>No readability problems were found in the text.</li>{% endfor %}
+    </ul>
+    <p>Sections found: {% for name, present in report.sections.items() if present %}{{ name }}{{ ", " if not loop.last }}{% else %}none{% endfor %}.</p>
+    {% if shown %}<p>Working well: your resume shows {{ shown|join(", ") }} in real use.</p>{% endif %}
+    {% if not report.readability.layout_checked %}<p class="hint">Visual layout is only checked for DOCX files.</p>{% endif %}
+  </section>
+
+  {% if report.lines_to_improve %}
+  <section class="glass block" aria-labelledby="lines-title">
+    <h2 id="lines-title">Lines worth rewriting</h2>
+    <ul class="ledger">
+      {% for item in report.lines_to_improve %}<li><q><mark>{{ item.line }}</mark></q><p class="hint">{{ item.reason|capitalize }}</p></li>{% endfor %}
+    </ul>
+    <p>Say what you did and what came of it. Use real numbers only.</p>
+  </section>
+  {% endif %}
+
+  <div class="actions">
+    <a class="upload-btn" id="again" href="{{ url_for('home') }}"><svg class="icon" aria-hidden="true"><use href="#i-redo"/></svg> Check Another Resume</a>
+    <button type="button" class="btn ghost" id="print"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg> Print this report</button>
+  </div>
+</div>

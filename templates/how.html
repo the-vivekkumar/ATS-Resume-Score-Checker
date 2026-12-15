@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}How scoring works · ATS Resume Score Checker{% endblock %}
+{% block main %}
+<div id="view" class="page">
+  <section class="glass block intro-block">
+    <h1><svg class="icon bolt" aria-hidden="true"><use href="#i-bolt"/></svg> How scoring works <svg class="icon bolt" aria-hidden="true"><use href="#i-bolt"/></svg></h1>
+    <p class="lead">Fixed rules count what is written in your resume and the job post. The same text always gives the same score.</p>
+  </section>
+  <section class="glass block">
+    <h2>The six scores</h2>
+    {% set meaning = {
+      "job_match": "Skills, degree, years and certificates the job asks for that your resume states.",
+      "skills_alignment": "Skills shown in real work count fully. Skills that are only listed count 60%.",
+      "experience_relevance": "Skills used at work or in projects, job duties your resume supports, and years of experience.",
+      "keyword_coverage": "Job skills and repeated job words that your resume contains. Repeating a word adds nothing.",
+      "completeness": "Email, phone and the core sections: summary, skills, education and experience or projects.",
+      "ats_readability": "Problems that can upset automated reading, such as tables, columns or text boxes."} %}
+    <table>
+      <thead><tr><th scope="col">Score</th><th scope="col">What it measures</th><th scope="col">Weight</th></tr></thead>
+      <tbody>
+        {% for key, name in names.items() %}
+        <tr><th scope="row">{{ name }}</th><td data-label="Measures">{{ meaning[key] }}</td><td data-label="Weight">{{ weights[key] }}%</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <section class="glass block">
+    <h2>The overall score</h2>
+    <p>It is the weighted average of the six scores. 75 and above is a strong match, 50 to 74 moderate, 25 to 49 partial, and below 25 low. If the job post names fewer than three skills this tool recognises, there is no overall score, and the page shows the wording similarity of the two texts instead, clearly labelled.</p>
+    <h2>Shown in use or only listed</h2>
+    <p>A skill counts fully when it appears in an experience or project line next to something you did. A skill that only appears in a list counts 60%. “No experience with X” never counts as having X.</p>
+    <h2>What it cannot tell you</h2>
+    <p>Employers use different systems, and many do not produce a score at all. Nothing on your resume is checked for truth, unusual wording can be missed, and no score promises an interview. Use the result to decide what to improve, and add only what is true.</p>
+  </section>
+  <div class="actions"><a class="upload-btn" href="{{ url_for('home') }}"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg> Check a resume</a></div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block main %}
+<div id="view" class="page">
+  <div class="hero" id="upload-view">
+    <div class="intro">
+      <h1><svg class="icon bolt" aria-hidden="true"><use href="#i-bolt"/></svg> ATS Resume Score Checker <svg class="icon bolt" aria-hidden="true"><use href="#i-bolt"/></svg></h1>
+      <p class="lead">Find out how well your resume matches a job post, which skills it really shows, and what to fix first.</p>
+      <ol class="steps" aria-label="How it works">
+        <li><span class="n">1</span> Upload your resume</li>
+        <li><span class="n">2</span> Paste the job description</li>
+        <li><span class="n">3</span> Read your score and fixes</li>
+      </ol>
+    </div>
+
+    <form id="check" class="glass card" action="{{ url_for('result') }}" method="post" enctype="multipart/form-data" novalidate>
+      <div class="field">
+        <span class="label" id="resume-label">Your resume</span>
+        <div class="drop" id="drop">
+          <input type="file" id="resume-upload" name="resume" class="file-input" accept=".pdf,.docx,.txt" aria-labelledby="resume-label" aria-describedby="file-hint file-name" required>
+          <label for="resume-upload" class="upload-btn"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg> Upload Resume</label>
+          <p class="hint" id="file-hint">PDF, DOCX or TXT, up to 5 MB. You can also drop a file here.</p>
+          <p class="file-name" id="file-name"></p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label" for="jobdesc">Job description</label>
+        <textarea id="jobdesc" name="jobdesc" rows="7" maxlength="50000" placeholder="Paste Job Description Here..." aria-describedby="job-hint">{{ job }}</textarea>
+        <p class="hint" id="job-hint">Optional. Leave it empty to check only readability and completeness.</p>
+      </div>
+
+      <details class="more">
+        <summary>Add skills the job asks for that may be missed</summary>
+        <label class="label" for="extra">Other skills named in the job post</label>
+        <input type="text" id="extra" name="extra" maxlength="500" value="{{ extra }}" placeholder="ledger reconciliation, patient care" aria-describedby="extra-hint">
+        <p class="hint" id="extra-hint">Helps with jobs outside software. Separate with commas. Each must appear in the job description.</p>
+      </details>
+
+      <div class="error" id="error" role="alert">{{ error or "" }}</div>
+
+      <button type="submit" class="btn" id="submit">Check Score <svg class="icon" aria-hidden="true"><use href="#i-rocket"/></svg></button>
+
+      <div class="progress" id="progress" hidden>
+        <div class="track"><span class="fill-live" id="progress-fill"></span></div>
+        <p class="hint" id="progress-text" role="status"></p>
+      </div>
+      <p class="privacy hint">Your resume is read in memory to produce this result. It is not saved.</p>
+    </form>
+  </div>
+</div>
+{% endblock %}
